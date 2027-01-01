@@ -301,7 +301,57 @@ body {
 .reward-points { color:var(--gold); font-weight:700; }
 .lock-box { background:rgba(255,255,255,0.03); border-radius:12px; padding:12px; text-align:center; color:var(--muted); font-size:12.5px; margin-top:8px; }
 
-/* Free case banner */
+/* Drum wheel */
+.drum-container {
+  position: relative;
+  height: 80px;
+  overflow: hidden;
+  background: linear-gradient(180deg, rgba(0,0,0,0.6), rgba(0,0,0,0.3) 30%, rgba(0,0,0,0.3) 70%, rgba(0,0,0,0.6));
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  margin: 10px 0;
+}
+.drum {
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.1s linear;
+}
+.drum-item {
+  height: 80px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 36px;
+}
+.drum.spinning {
+  animation: drumSpin 0.15s linear infinite;
+}
+@keyframes drumSpin {
+  from { transform: translateY(0); }
+  to { transform: translateY(-80px); }
+}
+.drum-pointer {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--gold);
+  transform: translateY(-50%);
+  box-shadow: 0 0 8px var(--gold);
+  pointer-events: none;
+}
+.drum-pointer::before, .drum-pointer::after {
+  content: '';
+  position: absolute;
+  top: -6px;
+  width: 0;
+  height: 0;
+  border-top: 7px solid transparent;
+  border-bottom: 7px solid transparent;
+}
+.drum-pointer::before { left: 0; border-left: 10px solid var(--gold); }
+.drum-pointer::after { right: 0; border-right: 10px solid var(--gold); }
 .case-banner {
   background: linear-gradient(135deg, #1a150c, #0d0b08);
   border: 1px solid var(--border);
@@ -370,6 +420,32 @@ body {
       <div class="points-val" id="pointsDisplay">0</div>
       <div class="points-sub">баллов</div>
       <div style="font-size:11px; color:var(--muted); margin-top:4px;">Зарабатываются заданиями и просмотром стримов</div>
+    </div>
+
+    <!-- Статус стрима + Колесо -->
+    <div class="card" id="streamCard">
+      <div style="display:flex; align-items:center; gap:10px; margin-bottom:10px;">
+        <div id="streamDot" style="width:10px; height:10px; border-radius:50%; background:#555;"></div>
+        <div style="font-weight:700;" id="streamTitle">Стрим офлайн</div>
+      </div>
+      <div id="streamDesc" style="font-size:12.5px; color:var(--muted); margin-bottom:12px;">Колесо доступно только во время прямого эфира.</div>
+      
+      <div id="wheelSection" style="display:none;">
+        <div class="drum-container">
+          <div class="drum" id="drum">
+            <div class="drum-item">🎁</div>
+            <div class="drum-item">💰</div>
+            <div class="drum-item">⭐</div>
+            <div class="drum-item">🎰</div>
+            <div class="drum-item">💎</div>
+            <div class="drum-item">🎁</div>
+          </div>
+          <div class="drum-pointer"></div>
+        </div>
+        <div id="wheelResult" style="text-align:center; font-size:16px; font-weight:700; color:var(--gold-light); min-height:24px; margin:8px 0;"></div>
+        <button class="btn btn-gold" id="participateBtn" onclick="participateWheel()">🎯 Участвовать</button>
+        <div id="participateStatus" style="text-align:center; font-size:12px; color:var(--muted); margin-top:6px;"></div>
+      </div>
     </div>
 
     <div class="case-banner" onclick="showPage('shop')">
@@ -900,7 +976,109 @@ function copyText(text) {
   navigator.clipboard.writeText(text).then(() => showToast('Скопировано!'));
 }
 
-// ===== Рулетка =====
+// ===== Стрим + Колесо (API) =====
+const API_URL = "http://localhost:8080";  // Замени на публичный URL бота (ngrok / сервер)
+
+let streamOnline = false;
+let wheelActive = false;
+let currentStreamId = null;
+let participatedThisStream = false;
+
+async function pollStreamStatus() {
+  try {
+    const res = await fetch(API_URL + "/api/stream");
+    if (!res.ok) return;
+    const data = await res.json();
+    const wasOnline = streamOnline;
+    streamOnline = data.online;
+    wheelActive = data.wheel_active;
+    if (data.stream_id && data.stream_id !== currentStreamId) {
+      currentStreamId = data.stream_id;
+      participatedThisStream = false;  // новый стрим — сброс
+    }
+    if (data.prize) {
+      document.getElementById("wheelResult").textContent = "🎉 Приз: " + data.prize;
+    }
+    updateStreamUI();
+  } catch (e) {
+    // API недоступен — оставляем текущий статус
+  }
+}
+
+function updateStreamUI() {
+  const dot = document.getElementById('streamDot');
+  const title = document.getElementById('streamTitle');
+  const desc = document.getElementById('streamDesc');
+  const wheelSection = document.getElementById('wheelSection');
+  const btn = document.getElementById('participateBtn');
+  const status = document.getElementById('participateStatus');
+  if (!dot) return;
+
+  if (streamOnline) {
+    dot.style.background = '#22c55e';
+    dot.style.boxShadow = '0 0 8px #22c55e';
+    title.textContent = '🔴 Стрим онлайн';
+    desc.textContent = wheelActive ? 'Колесо с призом доступно! Нажми «Участвовать».' : 'Ожидай запуска колеса.';
+    wheelSection.style.display = wheelActive ? 'block' : 'none';
+    if (wheelActive) {
+      if (participatedThisStream) {
+        btn.disabled = true;
+        btn.style.opacity = '0.5';
+        btn.textContent = 'Ты уже участвуешь';
+        status.textContent = 'Ожидай результата';
+      } else {
+        btn.disabled = false;
+        btn.style.opacity = '1';
+        btn.textContent = '🎯 Участвовать';
+        status.textContent = '';
+      }
+    }
+  } else {
+    dot.style.background = '#555';
+    dot.style.boxShadow = 'none';
+    title.textContent = 'Стрим офлайн';
+    desc.textContent = 'Колесо доступно только во время прямого эфира.';
+    wheelSection.style.display = 'none';
+  }
+}
+
+async function participateWheel() {
+  if (!streamOnline || !wheelActive) return showToast('Колесо не активно');
+  if (!kickLinked || !winLinked) return showToast('Нужны привязанные Kick и 1win');
+  if (participatedThisStream) return showToast('Ты уже участвуешь');
+  
+  try {
+    const res = await fetch(API_URL + "/api/participate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ user_id: user?.id })
+    });
+    if (res.ok) {
+      participatedThisStream = true;
+      updateStreamUI();
+      showToast('Ты участвуешь!');
+      startDrumAnimation();
+    }
+  } catch (e) {
+    showToast('Ошибка связи');
+  }
+}
+
+function startDrumAnimation(prize) {
+  const drum = document.getElementById('drum');
+  const result = document.getElementById('wheelResult');
+  if (!drum) return;
+  drum.classList.add('spinning');
+  result.textContent = '';
+  setTimeout(() => {
+    drum.classList.remove('spinning');
+    if (prize) result.textContent = '🎉 Приз: ' + prize;
+  }, 2500);
+}
+
+// Опрос API каждые 3 секунды
+setInterval(pollStreamStatus, 3000);
+pollStreamStatus();
 const ROULETTE = [
   { points: 10,   chance: 25 },
   { points: 50,   chance: 15 },
