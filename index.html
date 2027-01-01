@@ -624,6 +624,7 @@ body {
         <div class="list-sub" id="profileRank">Новичок</div>
       </div>
     </div>
+    <div style="font-size:11.5px; color:var(--muted); margin:6px 0 10px; padding:0 4px;">Чем выше ранг — тем больше бонусов в ближайшее время.</div>
     <div class="list-item">
       <div class="list-icon">✦</div>
       <div>
@@ -645,7 +646,7 @@ body {
       <div><div class="list-title">1win</div><div class="list-sub" id="winStatus">Не привязан</div></div>
     </div>
 
-    <div class="card" style="margin-top:12px;">
+    <div class="card" id="winBindCard" style="margin-top:12px;">
       <h3 style="margin-bottom:6px;">🔄 Привязка 1win</h3>
       <p style="font-size:12.5px; color:var(--muted); margin-bottom:8px;">Введи ID — отправится на проверку модератору</p>
       <div class="input-group">
@@ -769,19 +770,49 @@ function updateProgress() {
     taskBtn.textContent = 'Сообщить о депозите →';
     taskBtn.onclick = () => showPage('profile');
     taskBox.style.display = 'block';
+    const manual = document.getElementById('manualKickBtn');
+    if (manual) manual.style.display = 'none';
   } else {
-    taskBox.style.display = 'none';
+    // Все этапы пройдены
+    taskNum.textContent = '';
+    taskTitle.innerHTML = '🏆 Вы активный реферал';
+    taskDesc.textContent = 'Все этапы пройдены. Следи за бонусами и заданиями.';
+    taskBtn.style.display = 'none';
+    taskBox.style.display = 'block';
+    taskBox.style.background = 'linear-gradient(145deg, rgba(34,197,94,0.15), rgba(232,185,35,0.08))';
+    taskBox.style.borderColor = 'rgba(34,197,94,0.4)';
+    const manual = document.getElementById('manualKickBtn');
+    if (manual) manual.style.display = 'none';
   }
 }
 
+function getRankName(r) {
+  const names = { novice: 'Новичок', silver: 'Серебро', gold: 'Золото', platinum: 'Платинум' };
+  return names[r] || 'Новичок';
+}
+
+function updateRankByDeposits() {
+  const total = parseInt(localStorage.getItem('totalDeposits') || '0');
+  if (total >= 50000) rank = 'platinum';
+  else if (total >= 5000) rank = 'gold';
+  else if (winLinked) rank = 'silver';
+  else rank = 'novice';
+  localStorage.setItem('rank', rank);
+}
+
 function updateUI() {
+  updateRankByDeposits();
   document.getElementById('pointsDisplay').textContent = points;
   document.getElementById('tasksBalance').textContent = points;
   document.getElementById('profilePoints').textContent = points;
-  document.getElementById('profileRank').textContent = rank === 'silver' ? 'Серебро' : 'Новичок';
+  document.getElementById('profileRank').textContent = getRankName(rank);
   document.getElementById('kickStatus').textContent = kickLinked ? 'Привязан' : 'Не привязан';
   document.getElementById('winStatus').textContent = winLinked ? 'Привязан' : 'Не привязан';
+  
+  const winBindCard = document.getElementById('winBindCard');
+  if (winBindCard) winBindCard.style.display = winLinked ? 'none' : 'block';
   if (winLinked) document.getElementById('depositCard').style.display = 'block';
+  
   localStorage.setItem('points', points);
   localStorage.setItem('rank', rank);
   localStorage.setItem('kickLinked', kickLinked ? '1' : '0');
@@ -977,6 +1008,12 @@ function sendDeposit() {
   let pts = amount >= 20000 ? 2000 : amount >= 10000 ? 1000 : amount >= 5000 ? 500 : amount >= 2000 ? 100 : amount >= 500 ? 50 : 0;
   document.getElementById('depositStatus').textContent = `Отправлено. После подтверждения +${pts} баллов.`;
   showToast('Депозит отправлен');
+  
+  // Считаем общую сумму депозитов и обновляем ранг
+  const prev = parseInt(localStorage.getItem('totalDeposits') || '0');
+  localStorage.setItem('totalDeposits', prev + amount);
+  localStorage.setItem('depositDone', '1');
+  updateUI();
 }
 function copyRef() {
   const link = document.getElementById('refPersonal').textContent;
