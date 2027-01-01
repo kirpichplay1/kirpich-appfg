@@ -3,22 +3,21 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Kirpich Bonus</title>
+<title>KirpichTV</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
 :root {
-  --bg: #07070a;
-  --card: #111114;
-  --card2: #16161a;
-  --border: rgba(212, 175, 55, 0.18);
-  --gold: #d4af37;
-  --gold-light: #f3e5ab;
-  --gold-dark: #a67c00;
-  --text: #f5f5f5;
-  --muted: #8a8a95;
+  --bg: #07070b;
+  --card: #0f0f14;
+  --card2: #14141a;
+  --border: rgba(212, 175, 55, 0.22);
+  --gold: #e8b923;
+  --gold-light: #f5d76e;
+  --gold-dark: #b8860b;
+  --text: #f0f0f5;
+  --muted: #8b8b99;
   --success: #22c55e;
-  --danger: #ef4444;
-  --blue: #3b82f6;
+  --orange: #f59e0b;
 }
 * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
 body {
@@ -26,89 +25,92 @@ body {
   background: var(--bg);
   color: var(--text);
   min-height: 100vh;
-  padding-bottom: 88px;
+  padding-bottom: 92px;
+  overflow-x: hidden;
 }
 .bg-glow {
   position: fixed; inset: 0; pointer-events: none; z-index: -1;
   background:
-    radial-gradient(ellipse 70% 40% at 50% -10%, rgba(212,175,55,0.12) 0%, transparent 55%),
-    radial-gradient(ellipse 50% 30% at 100% 100%, rgba(212,175,55,0.06) 0%, transparent 50%);
+    radial-gradient(ellipse 80% 50% at 50% -5%, rgba(232,185,35,0.14) 0%, transparent 50%),
+    radial-gradient(ellipse 60% 40% at 100% 100%, rgba(232,185,35,0.08) 0%, transparent 45%);
 }
-.container { padding: 14px 14px 20px; }
+.container { padding: 12px 14px 20px; }
 
-.header-card {
-  background: linear-gradient(145deg, #1a1a1f 0%, #0d0d10 100%);
-  border: 1px solid var(--border);
-  border-radius: 22px;
-  padding: 18px;
+/* Header */
+.app-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  position: relative;
-  overflow: hidden;
-  margin-bottom: 14px;
+  padding: 8px 14px 4px;
+  background: linear-gradient(180deg, rgba(7,7,11,0.95), transparent);
+  position: sticky;
+  top: 0;
+  z-index: 50;
 }
-.header-left { display:flex; align-items:center; gap:14px; z-index:1; }
-.avatar {
-  width: 58px; height: 58px; border-radius: 50%;
-  background: linear-gradient(135deg, #2a2418, #1a150c);
+.logo-img {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  object-fit: cover;
   border: 2px solid var(--gold);
-  display:flex; align-items:center; justify-content:center;
-  font-size: 26px; overflow:hidden; flex-shrink:0;
+  box-shadow: 0 0 12px rgba(232,185,35,0.4);
 }
-.greet { font-size:13px; color:var(--muted); }
-.name { font-size:18px; font-weight:700; margin-top:1px; }
-.badges { display:flex; gap:8px; margin-top:8px; flex-wrap:wrap; }
-.badge {
-  display:flex; align-items:center; gap:4px;
-  background: rgba(212,175,55,0.1);
-  border: 1px solid rgba(212,175,55,0.25);
-  color: var(--gold-light);
-  padding: 4px 10px;
-  border-radius: 20px;
-  font-size: 11px;
-  font-weight: 600;
-}
-.mascot { font-size: 64px; filter: drop-shadow(0 8px 16px rgba(0,0,0,0.4)); position: absolute; right: 8px; bottom: -12px; }
+.header-title { font-size: 17px; font-weight: 700; letter-spacing: 0.5px; }
+.header-sub { font-size: 11px; color: var(--muted); margin-top: -2px; }
 
+/* Cards */
 .card {
   background: var(--card);
   border: 1px solid var(--border);
   border-radius: 18px;
   padding: 16px;
   margin-bottom: 12px;
+  position: relative;
+  overflow: hidden;
 }
-.progress-top { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
-.progress-label { font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:0.6px; }
-.progress-num { font-size:14px; font-weight:700; color:var(--gold); }
-.bar { height:5px; background:rgba(255,255,255,0.08); border-radius:3px; margin-bottom:16px; overflow:hidden; }
-.bar-fill { height:100%; width:25%; background:linear-gradient(90deg, var(--gold-dark), var(--gold)); border-radius:3px; }
+.card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(232,185,35,0.03), transparent 60%);
+  pointer-events: none;
+}
+
+/* Progress */
+.progress-top { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }
+.progress-label { font-size:10px; color:var(--muted); text-transform:uppercase; letter-spacing:1px; }
+.progress-num { font-size:13px; font-weight:700; color:var(--gold); }
+.bar { height:4px; background:rgba(255,255,255,0.08); border-radius:2px; margin-bottom:14px; overflow:hidden; }
+.bar-fill { height:100%; width:25%; background:linear-gradient(90deg, var(--gold-dark), var(--gold)); border-radius:2px; transition:width 0.4s; }
 .steps { display:flex; justify-content:space-between; }
-.step { display:flex; flex-direction:column; align-items:center; gap:6px; flex:1; }
+.step { display:flex; flex-direction:column; align-items:center; gap:5px; flex:1; }
 .step-circle {
-  width:36px; height:36px; border-radius:50%;
-  background: rgba(255,255,255,0.05);
-  border: 1.5px solid rgba(255,255,255,0.1);
+  width:34px; height:34px; border-radius:50%;
+  background: rgba(255,255,255,0.04);
+  border: 1.5px solid rgba(255,255,255,0.12);
   display:flex; align-items:center; justify-content:center;
-  font-size:15px;
+  font-size:14px;
+  transition: all 0.3s;
 }
-.step.done .step-circle { background:var(--success); border-color:var(--success); }
-.step.current .step-circle { background:var(--gold); color:#000; border-color:var(--gold); box-shadow:0 0 14px rgba(212,175,55,0.5); }
-.step.locked .step-circle { opacity:0.4; }
-.step-name { font-size:11px; color:var(--muted); }
+.step.done .step-circle { background:var(--success); border-color:var(--success); color:#fff; }
+.step.current .step-circle { background:var(--gold); color:#000; border-color:var(--gold); box-shadow:0 0 16px rgba(232,185,35,0.55); }
+.step.locked .step-circle { opacity:0.35; }
+.step-name { font-size:10px; color:var(--muted); }
 .step.current .step-name { color:var(--gold-light); font-weight:600; }
 
+/* Task box */
 .task-box {
-  background: rgba(212,175,55,0.06);
-  border: 1px solid rgba(212,175,55,0.2);
+  background: rgba(232,185,35,0.07);
+  border: 1px solid rgba(232,185,35,0.28);
   border-radius: 14px;
   padding: 14px;
-  margin-top: 14px;
+  margin-top: 12px;
 }
-.task-num { font-size:11px; color:var(--gold); font-weight:600; letter-spacing:0.5px; margin-bottom:4px; }
+.task-num { font-size:10px; color:var(--gold); font-weight:700; letter-spacing:0.6px; margin-bottom:4px; }
 .task-title { font-size:16px; font-weight:700; margin-bottom:4px; }
-.task-desc { font-size:13px; color:var(--muted); line-height:1.4; }
+.task-desc { font-size:12.5px; color:var(--muted); line-height:1.45; }
 
+/* Buttons */
 .btn {
   width:100%;
   padding:14px;
@@ -122,73 +124,90 @@ body {
   justify-content:center;
   gap:6px;
   margin-top:12px;
+  transition: transform 0.1s, box-shadow 0.2s;
 }
-.btn:active { transform:scale(0.98); }
+.btn:active { transform:scale(0.97); }
 .btn-gold {
-  background: linear-gradient(135deg, #e8c547, #b8860b);
+  background: linear-gradient(135deg, #f5d76e, #e8b923 50%, #b8860b);
   color: #1a1200;
-  box-shadow: 0 4px 16px rgba(212,175,55,0.3);
+  box-shadow: 0 4px 18px rgba(232,185,35,0.35);
 }
 .btn-dark {
-  background: rgba(255,255,255,0.06);
+  background: rgba(255,255,255,0.05);
   color: var(--text);
   border: 1px solid var(--border);
 }
-.btn-blue {
-  background: linear-gradient(135deg, #60a5fa, #2563eb);
-  color: white;
-}
-.btn-small { padding: 10px 16px; font-size: 13px; width: auto; margin-top: 0; }
+.btn-blue { background: linear-gradient(135deg, #60a5fa, #2563eb); color: white; }
+.btn-small { padding: 9px 14px; font-size: 13px; width: auto; margin-top: 0; }
 
+/* Points card */
+.points-card {
+  background: linear-gradient(145deg, #121218, #0a0a0e);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 18px 16px;
+  margin-bottom: 12px;
+  text-align: center;
+  position: relative;
+}
+.points-icon { font-size: 32px; margin-bottom: 4px; filter: drop-shadow(0 0 8px rgba(232,185,35,0.5)); }
+.points-val { font-size: 32px; font-weight: 800; color: var(--gold-light); }
+.points-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+/* Promo */
 .promo-box {
-  background: linear-gradient(145deg, #1a160c 0%, #0f0c06 100%);
+  background: linear-gradient(145deg, #1a160c 0%, #0c0a06 100%);
   border: 1px solid var(--border);
   border-radius: 18px;
   padding: 16px;
-  text-align: center;
   margin-bottom: 12px;
 }
-.promo-label { font-size:11px; color:var(--gold); text-transform:uppercase; letter-spacing:1px; margin-bottom:6px; }
+.promo-label { font-size:10px; color:var(--gold); text-transform:uppercase; letter-spacing:1.2px; margin-bottom:4px; display:flex; align-items:center; gap:6px; }
 .promo-code {
-  font-size: 32px;
+  font-size: 34px;
   font-weight: 800;
   color: var(--gold-light);
-  letter-spacing: 3px;
-  margin: 4px 0 12px;
-  text-shadow: 0 0 20px rgba(212,175,55,0.4);
+  letter-spacing: 4px;
+  text-shadow: 0 0 24px rgba(232,185,35,0.5);
+  margin: 6px 0 12px;
 }
 .btn-row { display:flex; gap:10px; }
 .btn-row .btn { margin-top:0; flex:1; }
 
+/* Link box */
 .link-box {
-  background: rgba(0,0,0,0.4);
+  background: rgba(0,0,0,0.45);
   border-radius: 12px;
   padding: 12px;
-  font-size: 13px;
+  font-size: 12.5px;
   color: var(--gold-light);
   word-break: break-all;
   margin-bottom: 12px;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  border: 1px solid rgba(212,175,55,0.15);
+  border: 1px solid rgba(232,185,35,0.15);
 }
 
-.points-card {
-  display:flex; align-items:center; justify-content:space-between;
-  background: var(--card2);
-  border-radius: 16px;
-  padding: 14px 16px;
+/* Grid shortcuts */
+.grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px; }
+.mini-card {
+  background: var(--card);
   border: 1px solid var(--border);
-  margin-bottom: 12px;
+  border-radius: 16px;
+  padding: 14px;
+  text-align: center;
+  cursor: pointer;
+  transition: transform 0.15s;
 }
-.points-left { display:flex; align-items:center; gap:12px; }
-.points-icon { font-size:28px; }
-.points-val { font-size:22px; font-weight:800; color:var(--gold); }
-.points-sub { font-size:12px; color:var(--muted); }
+.mini-card:active { transform: scale(0.97); }
+.mini-card .icon { font-size:26px; margin-bottom:6px; }
+.mini-card .title { font-size:13px; font-weight:600; }
+.mini-card .sub { font-size:11px; color:var(--muted); margin-top:2px; }
 
+/* Nav */
 .nav {
   position: fixed; bottom: 0; left: 0; right: 0;
-  background: rgba(7,7,10,0.96);
-  backdrop-filter: blur(16px);
+  background: rgba(7,7,11,0.97);
+  backdrop-filter: blur(18px);
   border-top: 1px solid var(--border);
   display: flex;
   justify-content: space-around;
@@ -198,39 +217,45 @@ body {
 }
 .nav-item {
   display:flex; flex-direction:column; align-items:center;
-  gap: 2px; padding: 8px 10px;
-  color: var(--muted); font-size: 10px; cursor: pointer;
+  gap: 1px; padding: 8px 8px;
+  color: var(--muted); font-size: 9.5px; cursor: pointer;
+  transition: color 0.2s;
 }
 .nav-item.active { color: var(--gold); }
-.nav-icon { font-size: 22px; }
+.nav-icon { font-size: 21px; }
 
-.page { display:none; }
+/* Pages */
+.page { display:none; animation: fadeIn 0.25s ease; }
 .page.active { display:block; }
-.page-title { font-size:22px; font-weight:800; margin-bottom:16px; display:flex; align-items:center; gap:8px; }
+@keyframes fadeIn { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
+.page-title { font-size:20px; font-weight:800; margin-bottom:14px; display:flex; align-items:center; gap:8px; }
 
+/* List items */
 .list-item {
   background: var(--card);
   border: 1px solid var(--border);
   border-radius: 14px;
-  padding: 14px;
-  margin-bottom: 10px;
+  padding: 13px;
+  margin-bottom: 8px;
   display:flex; align-items:center; gap:12px;
+  cursor: pointer;
 }
 .list-icon {
-  width:42px; height:42px;
-  background: rgba(212,175,55,0.1);
+  width:40px; height:40px;
+  background: rgba(232,185,35,0.1);
   border-radius:12px;
   display:flex; align-items:center; justify-content:center;
-  font-size:18px; flex-shrink:0;
+  font-size:17px; flex-shrink:0;
 }
 .list-title { font-weight:600; font-size:14px; }
-.list-sub { font-size:12px; color:var(--muted); margin-top:2px; }
+.list-sub { font-size:11.5px; color:var(--muted); margin-top:1px; }
 
-.input-group { margin-top:10px; }
-.input-group label { font-size:11px; color:var(--muted); display:block; margin-bottom:6px; text-transform:uppercase; letter-spacing:0.5px; }
+/* Inputs */
+.input-group { margin-top:8px; }
+.input-group label { font-size:10px; color:var(--muted); display:block; margin-bottom:5px; text-transform:uppercase; letter-spacing:0.5px; }
 .input-group input {
-  width:100%; padding:14px;
-  background: rgba(0,0,0,0.35);
+  width:100%; padding:13px;
+  background: rgba(0,0,0,0.4);
   border: 1px solid var(--border);
   border-radius:12px;
   color: var(--text);
@@ -238,11 +263,11 @@ body {
   outline:none;
 }
 .input-group input:focus { border-color: var(--gold); }
-.input-group input::placeholder { color: var(--muted); }
 
+/* Toast */
 .toast {
-  position: fixed; top: 16px; left: 50%;
-  transform: translateX(-50%) translateY(-100px);
+  position: fixed; top: 14px; left: 50%;
+  transform: translateX(-50%) translateY(-120px);
   background: var(--gold);
   color: #1a1200;
   padding: 12px 22px;
@@ -251,30 +276,15 @@ body {
   font-size: 14px;
   transition: transform 0.3s;
   z-index: 999;
+  box-shadow: 0 6px 20px rgba(232,185,35,0.4);
 }
 .toast.show { transform: translateX(-50%) translateY(0); }
 
-.section-title { font-size:13px; color:var(--muted); margin:16px 0 10px; text-transform:uppercase; letter-spacing:0.5px; }
-
-.grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
-.mini-card {
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  padding: 14px;
-  text-align: center;
-}
-.mini-card .icon { font-size:28px; margin-bottom:6px; }
-.mini-card .title { font-size:13px; font-weight:600; }
-.mini-card .sub { font-size:11px; color:var(--muted); margin-top:2px; }
-
-/* Tasks specific */
-.balance-header { text-align:center; margin-bottom:16px; }
-.balance-big { font-size:36px; font-weight:800; color:var(--gold); }
-.stats-row { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-bottom:14px; }
-.stat-box { background:var(--card2); border:1px solid var(--border); border-radius:12px; padding:10px; text-align:center; }
-.stat-num { font-size:18px; font-weight:700; color:var(--gold); }
-.stat-label { font-size:10px; color:var(--muted); margin-top:2px; }
+/* Tasks */
+.stats-row { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-bottom:12px; }
+.stat-box { background:var(--card2); border:1px solid var(--border); border-radius:12px; padding:10px 6px; text-align:center; }
+.stat-num { font-size:17px; font-weight:700; color:var(--gold); }
+.stat-label { font-size:9.5px; color:var(--muted); margin-top:2px; }
 
 .task-card {
   background: var(--card);
@@ -284,102 +294,132 @@ body {
   margin-bottom: 12px;
 }
 .task-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; }
-.task-badges { display:flex; gap:6px; }
-.badge-small { background:rgba(212,175,55,0.15); color:var(--gold); font-size:10px; padding:3px 8px; border-radius:10px; font-weight:600; }
-.task-icon-big { width:40px; height:40px; background:rgba(212,175,55,0.1); border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:20px; }
-.reward-row { display:flex; justify-content:space-between; align-items:center; background:rgba(0,0,0,0.25); border-radius:10px; padding:8px 12px; margin:6px 0; font-size:13px; }
+.task-badges { display:flex; gap:5px; }
+.badge-small { background:rgba(232,185,35,0.15); color:var(--gold); font-size:9.5px; padding:3px 7px; border-radius:10px; font-weight:600; }
+.task-icon-big { width:38px; height:38px; background:rgba(232,185,35,0.1); border-radius:11px; display:flex; align-items:center; justify-content:center; font-size:18px; }
+.reward-row { display:flex; justify-content:space-between; align-items:center; background:rgba(0,0,0,0.28); border-radius:10px; padding:8px 12px; margin:5px 0; font-size:13px; }
 .reward-points { color:var(--gold); font-weight:700; }
-.lock-box { background:rgba(255,255,255,0.03); border-radius:12px; padding:12px; text-align:center; color:var(--muted); font-size:13px; margin-top:8px; }
+.lock-box { background:rgba(255,255,255,0.03); border-radius:12px; padding:12px; text-align:center; color:var(--muted); font-size:12.5px; margin-top:8px; }
+
+/* Free case banner */
+.case-banner {
+  background: linear-gradient(135deg, #1a150c, #0d0b08);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 12px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.case-img { width: 56px; height: 56px; border-radius: 12px; object-fit: cover; }
+.case-title { font-weight: 700; font-size: 14px; }
+.case-sub { font-size: 11.5px; color: var(--muted); }
+
+/* Marathon */
+.marathon { display:flex; gap:6px; justify-content:space-between; margin:10px 0; }
+.marathon-day {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.1);
+  display:flex; align-items:center; justify-content:center;
+  font-size: 12px; font-weight: 600;
+}
+.marathon-day.active { background: var(--gold); color: #000; border-color: var(--gold); }
 </style>
 </head>
 <body>
 <div class="bg-glow"></div>
 
+<div class="app-header">
+  <img src="logo.jpg" class="logo-img" alt="KirpichTV">
+  <div style="text-align:center;">
+    <div class="header-title">KirpichTV</div>
+    <div class="header-sub">мини-приложение</div>
+  </div>
+  <div style="width:42px;"></div>
+</div>
+
 <!-- Главная -->
 <div class="page active" id="page-home">
   <div class="container">
-    <div class="header-card">
-      <div class="header-left">
-        <div class="avatar" id="userAvatar">🧱</div>
-        <div>
-          <div class="greet">Привет,</div>
-          <div class="name" id="userName">Гость</div>
-          <div class="badges">
-            <div class="badge">🔗 Реферал</div>
-            <div class="badge" id="rankBadge">⭐ Новичок</div>
-          </div>
-        </div>
-      </div>
-      <div class="mascot">🧱</div>
-    </div>
-
     <div class="card">
       <div class="progress-top">
         <span class="progress-label">Путь к активному рефералу</span>
-        <span class="progress-num" id="progressNum">1/4</span>
+        <span class="progress-num">1/4</span>
       </div>
-      <div class="bar"><div class="bar-fill" id="barFill"></div></div>
-      <div class="steps" id="stepsContainer">
+      <div class="bar"><div class="bar-fill"></div></div>
+      <div class="steps">
         <div class="step done"><div class="step-circle">✓</div><span class="step-name">Telegram</span></div>
         <div class="step current"><div class="step-circle">🎮</div><span class="step-name">Kick</span></div>
         <div class="step locked"><div class="step-circle">🔒</div><span class="step-name">1win</span></div>
         <div class="step locked"><div class="step-circle">🔒</div><span class="step-name">Депозит</span></div>
       </div>
-      <div class="task-box" id="currentTask">
+      <div class="task-box">
         <div class="task-num">ШАГ 2 ИЗ 4</div>
         <div class="task-title">Привязать Kick</div>
-        <div class="task-desc">Нажми кнопку — откроется Kick. Подпишись на канал. После проверки статус обновится.</div>
+        <div class="task-desc">Вход через Kick в браузере займёт около минуты. Потом вернись в Telegram, статус обновится.</div>
         <button class="btn btn-gold" onclick="openKick()">Привязать Kick →</button>
       </div>
     </div>
 
     <div class="points-card">
-      <div class="points-left">
-        <div class="points-icon">✦</div>
-        <div>
-          <div class="points-val" id="pointsDisplay">0</div>
-          <div class="points-sub">баллов</div>
-        </div>
+      <div class="points-icon">✦</div>
+      <div class="points-val" id="pointsDisplay">0</div>
+      <div class="points-sub">баллов</div>
+      <div style="font-size:11px; color:var(--muted); margin-top:4px;">Зарабатываются заданиями и просмотром стримов</div>
+    </div>
+
+    <div class="case-banner" onclick="showPage('shop')">
+      <img src="logo.jpg" class="case-img" alt="">
+      <div style="flex:1;">
+        <div class="case-title">Бесплатный кейс</div>
+        <div class="case-sub">Каждый день бесплатно, до 1 000 баллов</div>
       </div>
-      <div style="font-size:12px; color:var(--muted);">10 баллов = 1 ₽</div>
+      <button class="btn btn-gold btn-small">Открыть</button>
+    </div>
+
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <div style="font-weight:700; font-size:14px;">Марафон · день 1 /30</div>
+        <span style="font-size:18px;">🎁</span>
+      </div>
+      <div class="marathon">
+        <div class="marathon-day active">1</div>
+        <div class="marathon-day">2</div>
+        <div class="marathon-day">3</div>
+        <div class="marathon-day">4</div>
+        <div class="marathon-day">5</div>
+        <div class="marathon-day">6</div>
+        <div class="marathon-day">7</div>
+      </div>
+      <div style="font-size:11.5px; color:var(--muted); text-align:center;">Календарь открыт активным рефералам</div>
+    </div>
+
+    <div class="card" style="text-align:center; padding:20px 16px;">
+      <div style="font-size:28px; margin-bottom:6px;">📡</div>
+      <div style="font-weight:700; margin-bottom:4px;">Сейчас розыгрыша в прямом эфире нет</div>
+      <div style="font-size:12.5px; color:var(--muted);">Радар включён, ждём следующий</div>
     </div>
 
     <div class="promo-box">
-      <div class="promo-label">Промокод при регистрации</div>
+      <div class="promo-label">📦 Промокод при регистрации</div>
+      <div style="font-size:12px; color:var(--muted); margin-bottom:6px;">Скопируй и введи при регистрации на 1win</div>
       <div class="promo-code">sobakawin</div>
       <button class="btn btn-gold" onclick="copyPromo()">📋 Скопировать</button>
     </div>
 
-    <div class="card">
-      <h3 style="margin-bottom:6px;">🆕 Регистрация по ссылке</h3>
-      <p style="font-size:13px; color:var(--muted); margin-bottom:12px;">Перейди по ссылке и введи промокод <b>sobakawin</b></p>
-      <div class="link-box">https://lkqz.pro/715cd2</div>
-      <div class="btn-row">
-        <button class="btn btn-dark" onclick="copyLink()">📋 Копировать</button>
-        <button class="btn btn-gold" onclick="openRef()">🔗 Открыть</button>
-      </div>
+    <div class="grid-2">
+      <div class="mini-card" onclick="showPage('tasks')"><div class="icon">🎁</div><div class="title">Бонусы</div><div class="sub">всё для реферала</div></div>
+      <div class="mini-card" onclick="showPage('profile')"><div class="icon">🎰</div><div class="title">1win</div><div class="sub">ID и депозит</div></div>
+      <div class="mini-card" onclick="openChannel()"><div class="icon">🎧</div><div class="title">Поддержка</div><div class="sub">ответим в Telegram</div></div>
+      <div class="mini-card" onclick="openChannel()"><div class="icon">📢</div><div class="title">Канал</div><div class="sub">новости и коды</div></div>
     </div>
 
     <div class="card">
-      <h3 style="margin-bottom:6px;">🔄 Привязка 1win</h3>
-      <p style="font-size:13px; color:var(--muted); margin-bottom:8px;">Введи ID аккаунта — он уйдёт на проверку модератору</p>
-      <div class="input-group">
-        <label>ID аккаунта 1win</label>
-        <input type="text" id="winId" placeholder="Введи ID...">
-      </div>
-      <button class="btn btn-gold" onclick="sendIdForCheck()">✓ Отправить на проверку</button>
-      <div id="idStatus" style="margin-top:10px; font-size:13px; color:var(--muted);"></div>
-    </div>
-
-    <div class="card" id="depositCard" style="display:none;">
-      <h3 style="margin-bottom:6px;">💰 Сообщить о депозите</h3>
-      <p style="font-size:13px; color:var(--muted); margin-bottom:8px;">Введи сумму — модератор подтвердит и начислит баллы</p>
-      <div class="input-group">
-        <label>Сумма депозита (₽)</label>
-        <input type="number" id="depositAmount" placeholder="Например 1500">
-      </div>
-      <button class="btn btn-gold" onclick="sendDeposit()">Отправить на подтверждение</button>
-      <div id="depositStatus" style="margin-top:10px; font-size:13px; color:var(--muted);"></div>
+      <div style="font-weight:700; margin-bottom:4px;">💬 Чат рефералов</div>
+      <div style="font-size:12px; color:var(--muted);">Только для активных рефералов. Привяжи Kick и 1win, сделай депозит.</div>
     </div>
   </div>
 </div>
@@ -389,21 +429,14 @@ body {
   <div class="container">
     <div class="page-title">🎯 Розыгрыши</div>
     <div class="card" style="text-align:center; padding:28px 16px;">
-      <div style="font-size:42px; margin-bottom:10px;">📡</div>
-      <div style="font-size:18px; font-weight:700; margin-bottom:6px;">Сейчас розыгрыша нет</div>
-      <div style="font-size:13px; color:var(--muted);">Радар включён. Следи за анонсами в канале и на стриме.</div>
+      <div style="font-size:40px; margin-bottom:10px;">📡</div>
+      <div style="font-size:17px; font-weight:700; margin-bottom:6px;">Сейчас розыгрыша нет</div>
+      <div style="font-size:13px; color:var(--muted);">Следи за анонсами в канале и на стриме.</div>
     </div>
-    <div class="card">
+    <div class="promo-box">
       <div class="promo-label">Промокод</div>
-      <div class="promo-code" style="font-size:26px;">sobakawin</div>
+      <div class="promo-code" style="font-size:28px;">sobakawin</div>
       <button class="btn btn-gold" onclick="copyPromo()">📋 Скопировать</button>
-    </div>
-    <div class="list-item" onclick="openChannel()">
-      <div class="list-icon">📢</div>
-      <div>
-        <div class="list-title">Канал с анонсами</div>
-        <div class="list-sub">t.me/kirpichstream</div>
-      </div>
     </div>
   </div>
 </div>
@@ -412,12 +445,12 @@ body {
 <div class="page" id="page-tasks">
   <div class="container">
     <div class="page-title">✅ Задания и баллы</div>
-    <p style="font-size:13px; color:var(--muted); margin-bottom:14px;">Баллы не покупаются, их можно только заработать. Баллы меняются на лоты в магазине.</p>
+    <p style="font-size:12.5px; color:var(--muted); margin-bottom:12px;">Баллы не покупаются, их можно только заработать.</p>
 
-    <div class="balance-header">
-      <div style="font-size:12px; color:var(--muted);">БАЛАНС</div>
-      <div class="balance-big" id="tasksBalance">0</div>
-      <div style="font-size:12px; color:var(--muted);">≈ 0 ₽ по курсу магазина</div>
+    <div class="points-card" style="padding:16px;">
+      <div style="font-size:11px; color:var(--muted);">БАЛАНС</div>
+      <div class="points-val" id="tasksBalance">0</div>
+      <div style="font-size:11px; color:var(--muted);">≈ 0 ₽ по курсу магазина</div>
     </div>
 
     <div class="stats-row">
@@ -426,14 +459,13 @@ body {
       <div class="stat-box"><div class="stat-num">10</div><div class="stat-label">баллов = 1 ₽</div></div>
     </div>
 
-    <!-- Просмотр эфира -->
     <div class="task-card">
       <div class="task-header">
         <div style="display:flex; align-items:center; gap:10px;">
           <div class="task-icon-big">▶️</div>
           <div>
             <div style="font-weight:700;">Просмотр эфира</div>
-            <div style="font-size:12px; color:var(--muted);">0 из 7 наград получено</div>
+            <div style="font-size:11.5px; color:var(--muted);">0 из 7 наград получено</div>
           </div>
         </div>
         <div class="task-badges"><span class="badge-small">7 шагов</span><span class="badge-small">каждый день</span></div>
@@ -445,47 +477,40 @@ body {
       <div class="reward-row"><span>240 мин</span><span class="reward-points">✦ 100</span></div>
       <div class="reward-row"><span>300 мин</span><span class="reward-points">✦ 120</span></div>
       <div class="reward-row"><span>360 мин</span><span class="reward-points">✦ 150</span></div>
-      <div style="font-size:12px; color:var(--muted); margin-top:8px; text-align:center;">0 мин сегодня</div>
     </div>
 
-    <!-- Telegram канал -->
     <div class="task-card">
       <div class="task-header">
         <div style="display:flex; align-items:center; gap:10px;">
           <div class="task-icon-big">📢</div>
           <div>
             <div style="font-weight:700;">Telegram-канал</div>
-            <div style="font-size:12px; color:var(--muted);">Одна награда</div>
+            <div style="font-size:11.5px; color:var(--muted);">Одна награда</div>
           </div>
         </div>
       </div>
-      <div style="display:flex; align-items:center; justify-content:space-between; margin:10px 0;">
+      <div style="display:flex; align-items:center; justify-content:space-between; margin:8px 0;">
         <div>
-          <div style="font-size:14px;">Нет подписки на канал</div>
-          <div style="font-size:12px; color:var(--muted);">+100 пока выполнено · отмена после награды -200</div>
+          <div style="font-size:13.5px;">Нет подписки на канал</div>
+          <div style="font-size:11.5px; color:var(--muted);">+100 пока выполнено · отмена -200</div>
         </div>
         <button class="btn btn-gold btn-small" onclick="openChannel()">Канал</button>
       </div>
-      <button class="btn btn-dark" onclick="checkTgSub()">Проверить подписку</button>
+      <button class="btn btn-dark" onclick="showToast('Проверка...')">Проверить подписку</button>
     </div>
 
-    <!-- Друзья -->
     <div class="task-card">
       <div class="task-header">
         <div style="display:flex; align-items:center; gap:10px;">
           <div class="task-icon-big">👥</div>
           <div>
             <div style="font-weight:700;">Друзья по личной ссылке</div>
-            <div style="font-size:12px; color:var(--muted);">0 из 4 наград получено</div>
+            <div style="font-size:11.5px; color:var(--muted);">0 из 4 наград получено</div>
           </div>
         </div>
         <span class="badge-small">4 шага</span>
       </div>
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:10px 0;">
-        <div class="stat-box"><div class="stat-num" id="friendsCount">0</div><div class="stat-label">пришли по ссылке</div></div>
-        <div class="stat-box"><div class="stat-num">0</div><div class="stat-label">засчитано</div></div>
-      </div>
-      <div class="link-box" id="refPersonal" style="font-size:12px;">t.me/yourbot?start=refXXXX</div>
+      <div class="link-box" id="refPersonal" style="font-size:11.5px;">t.me/bonuskirpichbot?start=refXXXX</div>
       <div class="btn-row">
         <button class="btn btn-dark" onclick="copyRef()">📋 Копировать</button>
         <button class="btn btn-blue" onclick="shareRef()">📤 Поделиться</button>
@@ -496,47 +521,39 @@ body {
       <div class="reward-row"><span>10 др.</span><span class="reward-points">✦ 5000</span></div>
     </div>
 
-    <!-- Сообщения в Kick -->
     <div class="task-card">
       <div class="task-header">
         <div style="display:flex; align-items:center; gap:10px;">
           <div class="task-icon-big">💬</div>
           <div>
             <div style="font-weight:700;">Сообщения в чате Kick</div>
-            <div style="font-size:12px; color:var(--muted);">0 из 6 наград получено</div>
+            <div style="font-size:11.5px; color:var(--muted);">0 из 6 наград получено</div>
           </div>
         </div>
         <div class="task-badges"><span class="badge-small">6 шагов</span><span class="badge-small">каждую неделю</span></div>
       </div>
-      <div style="font-size:13px; margin:8px 0;">0 сообщений за неделю · ещё 50 → ✦ 20</div>
       <div class="reward-row"><span>50</span><span class="reward-points">✦ 20</span></div>
       <div class="reward-row"><span>100</span><span class="reward-points">✦ 30</span></div>
       <div class="reward-row"><span>200</span><span class="reward-points">✦ 50</span></div>
       <div class="reward-row"><span>500</span><span class="reward-points">✦ 100</span></div>
       <div class="reward-row"><span>1000</span><span class="reward-points">✦ 200</span></div>
       <div class="reward-row"><span>2000</span><span class="reward-points">✦ 400</span></div>
-      <div class="lock-box" id="kickMsgLock">🔒 Сначала привязка Kick<br><span style="font-size:12px;">Нужен привязанный Kick. Шаги можно посмотреть уже сейчас, а забрать после привязки.</span></div>
+      <div class="lock-box">🔒 Сначала привязка Kick</div>
     </div>
 
-    <!-- Подписка на Kick -->
     <div class="task-card">
       <div class="task-header">
         <div style="display:flex; align-items:center; gap:10px;">
           <div class="task-icon-big">🟢</div>
           <div>
             <div style="font-weight:700;">Подписка на канал Kick</div>
-            <div style="font-size:12px; color:var(--muted);">Одна награда</div>
+            <div style="font-size:11.5px; color:var(--muted);">Одна награда</div>
           </div>
         </div>
       </div>
-      <div style="display:flex; align-items:center; justify-content:space-between; margin:10px 0;">
-        <div>
-          <div style="font-size:14px;">Нет подписки на Kick</div>
-          <div style="font-size:12px; color:var(--muted);">+50 пока выполнено · отмена после награды -100</div>
-        </div>
-        <button class="btn btn-gold btn-small" onclick="openKick()">Kick</button>
-      </div>
-      <div class="lock-box" id="kickSubLock">🔒 Сначала привязка Kick</div>
+      <div style="font-size:13px; margin:8px 0;">Нет подписки на Kick · +50 / отмена -100</div>
+      <button class="btn btn-gold btn-small" onclick="openKick()">Kick</button>
+      <div class="lock-box" style="margin-top:8px;">🔒 Сначала привязка Kick</div>
     </div>
   </div>
 </div>
@@ -545,24 +562,10 @@ body {
 <div class="page" id="page-shop">
   <div class="container">
     <div class="page-title">🛒 Магазин</div>
-    <div class="card" style="text-align:center; padding:40px 20px;">
-      <div style="font-size:48px; margin-bottom:12px;">✨</div>
-      <div style="font-size:18px; font-weight:700; margin-bottom:8px;">Скоро будет много интересного</div>
-      <div style="font-size:13px; color:var(--muted); line-height:1.5;">
-        Кейсы, ваучеры и бонусы появятся совсем скоро.<br>Следи за обновлениями в канале.
-      </div>
-    </div>
-    <div class="grid-2">
-      <div class="mini-card">
-        <div class="icon">🎁</div>
-        <div class="title">Кейсы</div>
-        <div class="sub">Скоро</div>
-      </div>
-      <div class="mini-card">
-        <div class="icon">🎫</div>
-        <div class="title">Ваучеры</div>
-        <div class="sub">Скоро</div>
-      </div>
+    <div class="card" style="text-align:center; padding:36px 18px;">
+      <div style="font-size:46px; margin-bottom:10px;">✨</div>
+      <div style="font-size:17px; font-weight:700; margin-bottom:6px;">Скоро будет много интересного</div>
+      <div style="font-size:13px; color:var(--muted); line-height:1.5;">Кейсы, ваучеры и бонусы появятся совсем скоро.</div>
     </div>
   </div>
 </div>
@@ -582,7 +585,7 @@ body {
       <div class="list-icon">⭐</div>
       <div>
         <div class="list-title">Ранг</div>
-        <div class="list-sub" id="profileRank">Новичок → Бронза</div>
+        <div class="list-sub" id="profileRank">Новичок</div>
       </div>
     </div>
     <div class="list-item">
@@ -592,42 +595,39 @@ body {
         <div class="list-sub" id="profilePoints">0</div>
       </div>
     </div>
-    <div class="section-title">Привязки</div>
+    <div style="font-size:12px; color:var(--muted); margin:14px 0 8px; text-transform:uppercase; letter-spacing:0.5px;">Привязки</div>
     <div class="list-item">
       <div class="list-icon">✓</div>
-      <div>
-        <div class="list-title">Telegram</div>
-        <div class="list-sub">Привязан</div>
-      </div>
+      <div><div class="list-title">Telegram</div><div class="list-sub">Привязан</div></div>
     </div>
     <div class="list-item" onclick="openKick()">
       <div class="list-icon">🎮</div>
-      <div>
-        <div class="list-title">Kick</div>
-        <div class="list-sub" id="kickStatus">Не привязан</div>
-      </div>
+      <div><div class="list-title">Kick</div><div class="list-sub" id="kickStatus">Не привязан</div></div>
     </div>
     <div class="list-item">
       <div class="list-icon">🎰</div>
-      <div>
-        <div class="list-title">1win</div>
-        <div class="list-sub" id="winStatus">Не привязан</div>
-      </div>
+      <div><div class="list-title">1win</div><div class="list-sub" id="winStatus">Не привязан</div></div>
     </div>
-    <div class="section-title">Ссылки</div>
-    <div class="list-item" onclick="openChannel()">
-      <div class="list-icon">📢</div>
-      <div>
-        <div class="list-title">Telegram-канал</div>
-        <div class="list-sub">@kirpichstream</div>
+
+    <div class="card" style="margin-top:12px;">
+      <h3 style="margin-bottom:6px;">🔄 Привязка 1win</h3>
+      <p style="font-size:12.5px; color:var(--muted); margin-bottom:8px;">Введи ID — отправится на проверку модератору</p>
+      <div class="input-group">
+        <label>ID аккаунта 1win</label>
+        <input type="text" id="winId" placeholder="Введи ID...">
       </div>
+      <button class="btn btn-gold" onclick="sendIdForCheck()">✓ Отправить на проверку</button>
+      <div id="idStatus" style="margin-top:8px; font-size:12.5px; color:var(--muted);"></div>
     </div>
-    <div class="list-item" onclick="openKick()">
-      <div class="list-icon">🎮</div>
-      <div>
-        <div class="list-title">Канал на Kick</div>
-        <div class="list-sub">kick.com/kirpichtv</div>
+
+    <div class="card" id="depositCard" style="display:none;">
+      <h3 style="margin-bottom:6px;">💰 Сообщить о депозите</h3>
+      <div class="input-group">
+        <label>Сумма (₽)</label>
+        <input type="number" id="depositAmount" placeholder="Например 1500">
       </div>
+      <button class="btn btn-gold" onclick="sendDeposit()">Отправить на подтверждение</button>
+      <div id="depositStatus" style="margin-top:8px; font-size:12.5px; color:var(--muted);"></div>
     </div>
   </div>
 </div>
@@ -646,22 +646,17 @@ body {
 const tg = window.Telegram.WebApp;
 tg.ready();
 tg.expand();
-tg.setHeaderColor('#07070a');
-tg.setBackgroundColor('#07070a');
+tg.setHeaderColor('#07070b');
+tg.setBackgroundColor('#07070b');
 
 let points = parseInt(localStorage.getItem('points') || '0');
 let rank = localStorage.getItem('rank') || 'novice';
 let kickLinked = localStorage.getItem('kickLinked') === '1';
 let winLinked = localStorage.getItem('winLinked') === '1';
-let depositDone = localStorage.getItem('depositDone') === '1';
 
 const user = tg.initDataUnsafe?.user;
 if (user) {
-  document.getElementById('userName').textContent = user.first_name || user.username || 'Гость';
   document.getElementById('userId').textContent = user.id;
-  if (user.photo_url) {
-    document.getElementById('userAvatar').innerHTML = `<img src="${user.photo_url}" style="width:100%;height:100%;object-fit:cover;">`;
-  }
   document.getElementById('refPersonal').textContent = `t.me/bonuskirpichbot?start=ref${user.id}`;
 }
 
@@ -669,22 +664,14 @@ function updateUI() {
   document.getElementById('pointsDisplay').textContent = points;
   document.getElementById('tasksBalance').textContent = points;
   document.getElementById('profilePoints').textContent = points;
-  document.getElementById('rankBadge').textContent = rank === 'silver' ? '🥈 Серебро' : '⭐ Новичок';
-  document.getElementById('profileRank').textContent = rank === 'silver' ? 'Серебро' : 'Новичок → Бронза';
+  document.getElementById('profileRank').textContent = rank === 'silver' ? 'Серебро' : 'Новичок';
   document.getElementById('kickStatus').textContent = kickLinked ? 'Привязан' : 'Не привязан';
   document.getElementById('winStatus').textContent = winLinked ? 'Привязан' : 'Не привязан';
-  if (kickLinked) {
-    document.getElementById('kickMsgLock').style.display = 'none';
-    document.getElementById('kickSubLock').style.display = 'none';
-  }
-  if (winLinked) {
-    document.getElementById('depositCard').style.display = 'block';
-  }
+  if (winLinked) document.getElementById('depositCard').style.display = 'block';
   localStorage.setItem('points', points);
   localStorage.setItem('rank', rank);
   localStorage.setItem('kickLinked', kickLinked ? '1' : '0');
   localStorage.setItem('winLinked', winLinked ? '1' : '0');
-  localStorage.setItem('depositDone', depositDone ? '1' : '0');
 }
 updateUI();
 
@@ -701,54 +688,39 @@ function showToast(text) {
   toast.textContent = text;
   toast.classList.add('show');
   if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
-  setTimeout(() => toast.classList.remove('show'), 1800);
+  setTimeout(() => toast.classList.remove('show'), 1600);
 }
 
 function copyPromo() { navigator.clipboard.writeText('sobakawin').then(() => showToast('Промокод скопирован!')); }
-function copyLink() { navigator.clipboard.writeText('https://lkqz.pro/715cd2').then(() => showToast('Ссылка скопирована!')); }
 function openChannel() { tg.openTelegramLink('https://t.me/kirpichstream'); }
 function openKick() { 
   tg.openLink('https://kick.com/kirpichtv'); 
-  // Симуляция привязки после перехода (в реале проверяет бот)
-  setTimeout(() => { kickLinked = true; updateUI(); showToast('Kick отмечен. Ожидай проверку'); }, 1500);
+  setTimeout(() => { kickLinked = true; updateUI(); showToast('Kick отмечен'); }, 1200);
 }
-function openRef() { tg.openLink('https://lkqz.pro/715cd2'); }
-
 function sendIdForCheck() {
   const id = document.getElementById('winId').value.trim();
   if (!id) return showToast('Введи ID!');
-  // Отправка в бот (бот должен ловить sendData или callback)
   try { tg.sendData(JSON.stringify({type:'win_id', id:id, user:user?.id})); } catch(e){}
-  document.getElementById('idStatus').textContent = 'Отправлено на проверку. Ожидай подтверждения модератора.';
-  showToast('ID отправлен на проверку');
+  document.getElementById('idStatus').textContent = 'Отправлено на проверку. Ожидай подтверждения.';
+  showToast('ID отправлен');
   localStorage.setItem('pendingWinId', id);
 }
-
 function sendDeposit() {
   const amount = parseInt(document.getElementById('depositAmount').value);
   if (!amount || amount < 1) return showToast('Введи сумму!');
   try { tg.sendData(JSON.stringify({type:'deposit', amount:amount, user:user?.id})); } catch(e){}
-  let pts = 0;
-  if (amount >= 20000) pts = 2000;
-  else if (amount >= 10000) pts = 1000;
-  else if (amount >= 5000) pts = 500;
-  else if (amount >= 2000) pts = 100;
-  else if (amount >= 500) pts = 50;
+  let pts = amount >= 20000 ? 2000 : amount >= 10000 ? 1000 : amount >= 5000 ? 500 : amount >= 2000 ? 100 : amount >= 500 ? 50 : 0;
   document.getElementById('depositStatus').textContent = `Отправлено. После подтверждения +${pts} баллов.`;
-  showToast('Депозит отправлен на подтверждение');
-  localStorage.setItem('pendingDeposit', amount);
+  showToast('Депозит отправлен');
 }
-
-function checkTgSub() { showToast('Проверка подписки... (бот проверит)'); }
 function copyRef() {
   const link = document.getElementById('refPersonal').textContent;
   navigator.clipboard.writeText(link).then(() => showToast('Ссылка скопирована!'));
 }
 function shareRef() {
   const link = document.getElementById('refPersonal').textContent;
-  tg.openTelegramLink(`https://t.me/share/url?url=${encodeURIComponent(link)}&text=Присоединяйся к боту!`);
+  tg.openTelegramLink(`https://t.me/share/url?url=${encodeURIComponent(link)}`);
 }
-
 const savedId = localStorage.getItem('pendingWinId');
 if (savedId) document.getElementById('winId').value = savedId;
 </script>
