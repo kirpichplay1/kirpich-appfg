@@ -347,20 +347,20 @@ body {
     <div class="card">
       <div class="progress-top">
         <span class="progress-label">Путь к активному рефералу</span>
-        <span class="progress-num">1/4</span>
+        <span class="progress-num" id="progressNum">1/4</span>
       </div>
-      <div class="bar"><div class="bar-fill"></div></div>
-      <div class="steps">
-        <div class="step done"><div class="step-circle">✓</div><span class="step-name">Telegram</span></div>
-        <div class="step current"><div class="step-circle">🎮</div><span class="step-name">Kick</span></div>
-        <div class="step locked"><div class="step-circle">🔒</div><span class="step-name">1win</span></div>
-        <div class="step locked"><div class="step-circle">🔒</div><span class="step-name">Депозит</span></div>
+      <div class="bar"><div class="bar-fill" id="progressBar"></div></div>
+      <div class="steps" id="stepsContainer">
+        <div class="step done" id="step-tg"><div class="step-circle">✓</div><span class="step-name">Telegram</span></div>
+        <div class="step current" id="step-kick"><div class="step-circle">🎮</div><span class="step-name">Kick</span></div>
+        <div class="step locked" id="step-win"><div class="step-circle">🔒</div><span class="step-name">1win</span></div>
+        <div class="step locked" id="step-dep"><div class="step-circle">🔒</div><span class="step-name">Депозит</span></div>
       </div>
-      <div class="task-box">
-        <div class="task-num">ШАГ 2 ИЗ 4</div>
-        <div class="task-title">Привязать Kick</div>
-        <div class="task-desc">Вход через Kick в браузере займёт около минуты. Потом вернись в Telegram, статус обновится.</div>
-        <button class="btn btn-gold" onclick="openKick()">Привязать Kick →</button>
+      <div class="task-box" id="currentTaskBox">
+        <div class="task-num" id="taskNum">ШАГ 2 ИЗ 4</div>
+        <div class="task-title" id="taskTitle">Привязать Kick</div>
+        <div class="task-desc" id="taskDesc">Вход через Kick в браузере займёт около минуты. Потом вернись в Telegram, статус обновится.</div>
+        <button class="btn btn-gold" id="taskBtn" onclick="openKick()">Привязать Kick →</button>
       </div>
     </div>
 
@@ -684,6 +684,21 @@ tg.expand();
 tg.setHeaderColor('#07070b');
 tg.setBackgroundColor('#07070b');
 
+// Читаем параметры обновления из URL (приходят от бота после подтверждения)
+const urlParams = new URLSearchParams(window.location.search);
+if (urlParams.get('update') === 'silver') {
+  localStorage.setItem('rank', 'silver');
+  localStorage.setItem('winLinked', '1');
+}
+const addPts = parseInt(urlParams.get('addpoints') || '0');
+if (addPts > 0) {
+  const current = parseInt(localStorage.getItem('points') || '0');
+  localStorage.setItem('points', current + addPts);
+}
+if (urlParams.get('kick') === '1') {
+  localStorage.setItem('kickLinked', '1');
+}
+
 let points = parseInt(localStorage.getItem('points') || '0');
 let rank = localStorage.getItem('rank') || 'novice';
 let kickLinked = localStorage.getItem('kickLinked') === '1';
@@ -693,6 +708,67 @@ const user = tg.initDataUnsafe?.user;
 if (user) {
   document.getElementById('userId').textContent = user.id;
   document.getElementById('refPersonal').textContent = `t.me/bonuskirpichbot?start=ref${user.id}`;
+}
+
+function updateProgress() {
+  const steps = [
+    { id: 'step-tg', done: true },
+    { id: 'step-kick', done: kickLinked },
+    { id: 'step-win', done: winLinked },
+    { id: 'step-dep', done: localStorage.getItem('depositDone') === '1' }
+  ];
+  let doneCount = 1; // Telegram always done
+  if (kickLinked) doneCount++;
+  if (winLinked) doneCount++;
+  if (localStorage.getItem('depositDone') === '1') doneCount++;
+
+  document.getElementById('progressNum').textContent = doneCount + '/4';
+  document.getElementById('progressBar').style.width = (doneCount * 25) + '%';
+
+  // Reset classes and icons
+  const kickEl = document.getElementById('step-kick');
+  const winEl = document.getElementById('step-win');
+  const depEl = document.getElementById('step-dep');
+  
+  kickEl.className = 'step ' + (kickLinked ? 'done' : 'current');
+  kickEl.querySelector('.step-circle').textContent = kickLinked ? '✓' : '🎮';
+  
+  winEl.className = 'step ' + (winLinked ? 'done' : (kickLinked ? 'current' : 'locked'));
+  winEl.querySelector('.step-circle').textContent = winLinked ? '✓' : '🔒';
+  
+  depEl.className = 'step ' + (localStorage.getItem('depositDone') === '1' ? 'done' : (winLinked ? 'current' : 'locked'));
+  depEl.querySelector('.step-circle').textContent = localStorage.getItem('depositDone') === '1' ? '✓' : '🔒';
+
+  const taskNum = document.getElementById('taskNum');
+  const taskTitle = document.getElementById('taskTitle');
+  const taskDesc = document.getElementById('taskDesc');
+  const taskBtn = document.getElementById('taskBtn');
+  const taskBox = document.getElementById('currentTaskBox');
+
+  if (!kickLinked) {
+    taskNum.textContent = 'ШАГ 2 ИЗ 4';
+    taskTitle.textContent = 'Привязать Kick';
+    taskDesc.textContent = 'Вход через Kick в браузере займёт около минуты. Потом вернись в Telegram, статус обновится.';
+    taskBtn.textContent = 'Привязать Kick →';
+    taskBtn.onclick = openKick;
+    taskBox.style.display = 'block';
+  } else if (!winLinked) {
+    taskNum.textContent = 'ШАГ 3 ИЗ 4';
+    taskTitle.textContent = 'Привязать 1win';
+    taskDesc.textContent = 'Зарегистрируйся по ссылке и введи ID аккаунта для проверки.';
+    taskBtn.textContent = 'Привязать 1win →';
+    taskBtn.onclick = () => showPage('profile');
+    taskBox.style.display = 'block';
+  } else if (localStorage.getItem('depositDone') !== '1') {
+    taskNum.textContent = 'ШАГ 4 ИЗ 4';
+    taskTitle.textContent = 'Сделай депозит';
+    taskDesc.textContent = 'Внеси депозит и сообщи сумму — после подтверждения получишь баллы.';
+    taskBtn.textContent = 'Сообщить о депозите →';
+    taskBtn.onclick = () => showPage('profile');
+    taskBox.style.display = 'block';
+  } else {
+    taskBox.style.display = 'none';
+  }
 }
 
 function updateUI() {
@@ -708,6 +784,7 @@ function updateUI() {
   localStorage.setItem('kickLinked', kickLinked ? '1' : '0');
   localStorage.setItem('winLinked', winLinked ? '1' : '0');
   if (typeof updateRouletteState === 'function') updateRouletteState();
+  if (typeof updateProgress === 'function') updateProgress();
 }
 updateUI();
 
@@ -729,15 +806,47 @@ function showToast(text) {
 
 function copyPromo() { navigator.clipboard.writeText('sobakawin').then(() => showToast('Промокод скопирован!')); }
 function openChannel() { tg.openTelegramLink('https://t.me/kirpichstream'); }
-function openKick() { 
-  tg.openLink('https://kick.com/kirpichtv'); 
-  // После возврата помечаем как привязанный (как у Garti)
-  setTimeout(() => { 
-    kickLinked = true; 
-    updateUI(); 
-    showToast('Kick отмечен'); 
-    updateRouletteState();
-  }, 1500);
+async function openKick() {
+  // Генерация PKCE
+  const verifier = generateRandomString(64);
+  const challenge = await sha256base64url(verifier);
+  const state = generateRandomString(16);
+  
+  localStorage.setItem('kick_code_verifier', verifier);
+  localStorage.setItem('kick_oauth_state', state);
+
+  const clientId = '01MB8QCCH0N47R497EG5Q0AJ0V';
+  const redirectUri = encodeURIComponent('https://kirpichplay1.github.io/kirpich-apps/kick-callback.html');
+  const scope = encodeURIComponent('user:read channel:read events:subscribe');
+  
+  const authUrl = `https://id.kick.com/oauth/authorize?response_type=code&client_id=${clientId}&redirect_uri=${redirectUri}&scope=${scope}&state=${state}&code_challenge=${challenge}&code_challenge_method=S256`;
+  
+  tg.openLink(authUrl);
+  
+  // После возврата проверяем флаг (если callback успел сработать)
+  setTimeout(() => {
+    if (localStorage.getItem('kickLinked') === '1') {
+      kickLinked = true;
+      updateUI();
+      showToast('Kick привязан');
+    }
+  }, 3000);
+}
+
+function generateRandomString(len) {
+  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~';
+  let result = '';
+  const array = new Uint8Array(len);
+  crypto.getRandomValues(array);
+  for (let i = 0; i < len; i++) result += chars[array[i] % chars.length];
+  return result;
+}
+
+async function sha256base64url(str) {
+  const data = new TextEncoder().encode(str);
+  const hash = await crypto.subtle.digest('SHA-256', data);
+  return btoa(String.fromCharCode(...new Uint8Array(hash)))
+    .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 
 function copyText(text) {
