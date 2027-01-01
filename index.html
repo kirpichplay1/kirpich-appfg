@@ -359,8 +359,9 @@ body {
       <div class="task-box" id="currentTaskBox">
         <div class="task-num" id="taskNum">ШАГ 2 ИЗ 4</div>
         <div class="task-title" id="taskTitle">Привязать Kick</div>
-        <div class="task-desc" id="taskDesc">Вход через Kick в браузере займёт около минуты. Потом вернись в Telegram, статус обновится.</div>
+        <div class="task-desc" id="taskDesc">Нажми кнопку — откроется авторизация Kick. Если на телефоне зависло, нажми «Я подписался».</div>
         <button class="btn btn-gold" id="taskBtn" onclick="openKick()">Привязать Kick →</button>
+        <button class="btn btn-dark" id="manualKickBtn" onclick="manualKickLink()" style="margin-top:8px;">Я подписался на Kick</button>
       </div>
     </div>
 
@@ -748,10 +749,12 @@ function updateProgress() {
   if (!kickLinked) {
     taskNum.textContent = 'ШАГ 2 ИЗ 4';
     taskTitle.textContent = 'Привязать Kick';
-    taskDesc.textContent = 'Вход через Kick в браузере займёт около минуты. Потом вернись в Telegram, статус обновится.';
+    taskDesc.textContent = 'Нажми кнопку — откроется авторизация Kick. Если на телефоне зависло, нажми «Я подписался».';
     taskBtn.textContent = 'Привязать Kick →';
     taskBtn.onclick = openKick;
     taskBox.style.display = 'block';
+    const manual = document.getElementById('manualKickBtn');
+    if (manual) manual.style.display = 'block';
   } else if (!winLinked) {
     taskNum.textContent = 'ШАГ 3 ИЗ 4';
     taskTitle.textContent = 'Привязать 1win';
@@ -806,31 +809,44 @@ function showToast(text) {
 
 function copyPromo() { navigator.clipboard.writeText('sobakawin').then(() => showToast('Промокод скопирован!')); }
 function openChannel() { tg.openTelegramLink('https://t.me/kirpichstream'); }
-async function openKick() {
-  // Генерация PKCE
-  const verifier = generateRandomString(64);
-  const challenge = await sha256base64url(verifier);
-  const state = generateRandomString(16);
-  
-  localStorage.setItem('kick_code_verifier', verifier);
-  localStorage.setItem('kick_oauth_state', state);
+function manualKickLink() {
+  kickLinked = true;
+  localStorage.setItem('kickLinked', '1');
+  updateUI();
+  showToast('Kick отмечен');
+}
 
-  const clientId = '01MB8QCCH0N47R497EG5Q0AJ0V';
-  const redirectUri = encodeURIComponent('https://kirpichplay1.github.io/kirpich-apps/kick-callback.html');
-  const scope = encodeURIComponent('user:read channel:read events:subscribe');
-  
-  const authUrl = `https://id.kick.com/oauth/authorize?response_type=code&client_id=${clientId}&redirect_uri=${redirectUri}&scope=${scope}&state=${state}&code_challenge=${challenge}&code_challenge_method=S256`;
-  
-  tg.openLink(authUrl);
-  
-  // После возврата проверяем флаг (если callback успел сработать)
-  setTimeout(() => {
-    if (localStorage.getItem('kickLinked') === '1') {
-      kickLinked = true;
-      updateUI();
-      showToast('Kick привязан');
+async function openKick() {
+  try {
+    const verifier = generateRandomString(64);
+    const challenge = await sha256base64url(verifier);
+    const state = generateRandomString(16);
+    
+    localStorage.setItem('kick_code_verifier', verifier);
+    localStorage.setItem('kick_oauth_state', state);
+
+    const clientId = '01MB8QCCH0N47R497EG5Q0AJ0V';
+    const redirectUri = encodeURIComponent('https://kirpichplay1.github.io/kirpich-apps/kick-callback.html');
+    const scope = encodeURIComponent('user:read channel:read events:subscribe');
+    
+    const authUrl = `https://id.kick.com/oauth/authorize?response_type=code&client_id=${clientId}&redirect_uri=${redirectUri}&scope=${scope}&state=${state}&code_challenge=${challenge}&code_challenge_method=S256`;
+    
+    if (tg && tg.openLink) {
+      tg.openLink(authUrl);
+    } else {
+      window.open(authUrl, '_blank');
     }
-  }, 3000);
+    
+    setTimeout(() => {
+      if (localStorage.getItem('kickLinked') === '1') {
+        kickLinked = true;
+        updateUI();
+        showToast('Kick привязан');
+      }
+    }, 5000);
+  } catch (e) {
+    showToast('Ошибка открытия. Нажми «Я подписался»');
+  }
 }
 
 function generateRandomString(len) {
