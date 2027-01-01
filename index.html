@@ -562,10 +562,45 @@ body {
 <div class="page" id="page-shop">
   <div class="container">
     <div class="page-title">🛒 Магазин</div>
-    <div class="card" style="text-align:center; padding:36px 18px;">
-      <div style="font-size:46px; margin-bottom:10px;">✨</div>
-      <div style="font-size:17px; font-weight:700; margin-bottom:6px;">Скоро будет много интересного</div>
-      <div style="font-size:13px; color:var(--muted); line-height:1.5;">Кейсы, ваучеры и бонусы появятся совсем скоро.</div>
+
+    <!-- Реферальная ссылка 1win -->
+    <div class="card">
+      <div style="font-size:11px; color:var(--gold); text-transform:uppercase; letter-spacing:1px; margin-bottom:6px;">Регистрация на 1win</div>
+      <div class="link-box" style="margin-bottom:10px;">https://lkqz.pro/715cd2</div>
+      <div class="btn-row">
+        <button class="btn btn-dark" onclick="copyText('https://lkqz.pro/715cd2')">📋 Копировать</button>
+        <button class="btn btn-gold" onclick="tg.openLink('https://lkqz.pro/715cd2')">Открыть</button>
+      </div>
+      <div style="font-size:12px; color:var(--muted); margin-top:8px;">Промокод: <b style="color:var(--gold-light);">sobakawin</b></div>
+    </div>
+
+    <!-- Ежедневная рулетка -->
+    <div class="card" id="rouletteCard">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <div style="font-weight:700; font-size:16px;">🎰 Ежедневная рулетка</div>
+        <span id="rouletteStatus" style="font-size:11px; color:var(--muted);">Доступна</span>
+      </div>
+      <div id="rouletteWheel" style="text-align:center; font-size:48px; margin:12px 0; min-height:60px;">🎡</div>
+      <div id="rouletteResult" style="text-align:center; font-size:18px; font-weight:700; color:var(--gold-light); min-height:28px;"></div>
+      <div style="font-size:11.5px; color:var(--muted); text-align:center; margin:8px 0 12px; line-height:1.4;">
+        10 баллов — 25%<br>
+        50 баллов — 15%<br>
+        100 баллов — 20%<br>
+        250 баллов — 15%<br>
+        500 баллов — 12%<br>
+        700 баллов — 12%<br>
+        1000 баллов — 1%
+      </div>
+      <button class="btn btn-gold" id="spinBtn" onclick="spinRoulette()">Крутить рулетку</button>
+      <div id="rouletteLock" style="display:none; text-align:center; color:var(--muted); font-size:13px; margin-top:8px;">
+        🔒 Нужны привязанные Kick и 1win
+      </div>
+    </div>
+
+    <div class="card" style="text-align:center; padding:28px 18px;">
+      <div style="font-size:36px; margin-bottom:8px;">✨</div>
+      <div style="font-size:16px; font-weight:700; margin-bottom:4px;">Скоро будет много интересного</div>
+      <div style="font-size:13px; color:var(--muted);">Кейсы и ваучеры появятся позже.</div>
     </div>
   </div>
 </div>
@@ -672,6 +707,7 @@ function updateUI() {
   localStorage.setItem('rank', rank);
   localStorage.setItem('kickLinked', kickLinked ? '1' : '0');
   localStorage.setItem('winLinked', winLinked ? '1' : '0');
+  if (typeof updateRouletteState === 'function') updateRouletteState();
 }
 updateUI();
 
@@ -695,8 +731,112 @@ function copyPromo() { navigator.clipboard.writeText('sobakawin').then(() => sho
 function openChannel() { tg.openTelegramLink('https://t.me/kirpichstream'); }
 function openKick() { 
   tg.openLink('https://kick.com/kirpichtv'); 
-  setTimeout(() => { kickLinked = true; updateUI(); showToast('Kick отмечен'); }, 1200);
+  // После возврата помечаем как привязанный (как у Garti)
+  setTimeout(() => { 
+    kickLinked = true; 
+    updateUI(); 
+    showToast('Kick отмечен'); 
+    updateRouletteState();
+  }, 1500);
 }
+
+function copyText(text) {
+  navigator.clipboard.writeText(text).then(() => showToast('Скопировано!'));
+}
+
+// ===== Рулетка =====
+const ROULETTE = [
+  { points: 10,   chance: 25 },
+  { points: 50,   chance: 15 },
+  { points: 100,  chance: 20 },
+  { points: 250,  chance: 15 },
+  { points: 500,  chance: 12 },
+  { points: 700,  chance: 12 },
+  { points: 1000, chance: 1 }
+];
+
+function canSpin() {
+  return kickLinked && winLinked;
+}
+
+function lastSpinDate() {
+  return localStorage.getItem('lastSpinDate') || '';
+}
+
+function todayStr() {
+  return new Date().toISOString().slice(0, 10);
+}
+
+function updateRouletteState() {
+  const btn = document.getElementById('spinBtn');
+  const lock = document.getElementById('rouletteLock');
+  const status = document.getElementById('rouletteStatus');
+  if (!btn) return;
+  if (!canSpin()) {
+    btn.disabled = true;
+    btn.style.opacity = '0.5';
+    lock.style.display = 'block';
+    status.textContent = 'Заблокировано';
+    return;
+  }
+  lock.style.display = 'none';
+  if (lastSpinDate() === todayStr()) {
+    btn.disabled = true;
+    btn.style.opacity = '0.5';
+    btn.textContent = 'Уже крутил сегодня';
+    status.textContent = 'Доступна завтра';
+  } else {
+    btn.disabled = false;
+    btn.style.opacity = '1';
+    btn.textContent = 'Крутить рулетку';
+    status.textContent = 'Доступна';
+  }
+}
+
+function spinRoulette() {
+  if (!canSpin()) {
+    showToast('Сначала привяжи Kick и 1win');
+    return;
+  }
+  if (lastSpinDate() === todayStr()) {
+    showToast('Уже крутил сегодня');
+    return;
+  }
+  const btn = document.getElementById('spinBtn');
+  const wheel = document.getElementById('rouletteWheel');
+  const resultEl = document.getElementById('rouletteResult');
+  btn.disabled = true;
+  resultEl.textContent = '';
+
+  // Анимация
+  let ticks = 0;
+  const anim = setInterval(() => {
+    wheel.textContent = ['🎡','🎰','✨','🎁'][ticks % 4];
+    ticks++;
+  }, 100);
+
+  setTimeout(() => {
+    clearInterval(anim);
+    // Выбор по весам
+    const total = ROULETTE.reduce((s, r) => s + r.chance, 0);
+    let rnd = Math.random() * total;
+    let prize = ROULETTE[0];
+    for (const r of ROULETTE) {
+      rnd -= r.chance;
+      if (rnd <= 0) { prize = r; break; }
+    }
+    points += prize.points;
+    localStorage.setItem('lastSpinDate', todayStr());
+    updateUI();
+    wheel.textContent = '🎉';
+    resultEl.textContent = `+${prize.points} баллов!`;
+    showToast(`Выпало ${prize.points} баллов`);
+    updateRouletteState();
+  }, 1800);
+}
+
+// Вызов при загрузке
+updateRouletteState();
 function sendIdForCheck() {
   const id = document.getElementById('winId').value.trim();
   if (!id) return showToast('Введи ID!');
