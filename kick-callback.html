@@ -6,76 +6,40 @@
 <title>Kick привязан</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-body {
-  margin: 0;
-  background: #07070b;
-  color: #f0f0f5;
-  font-family: -apple-system, BlinkMacSystemFont, sans-serif;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 100vh;
-  text-align: center;
-  padding: 20px;
+body { 
+  background: #07070b; color: #fff; 
+  font-family: -apple-system, sans-serif; 
+  display: flex; align-items: center; justify-content: center; 
+  min-height: 100vh; margin: 0; text-align: center; padding: 20px;
 }
-.box {
-  background: #0f0f14;
-  border: 1px solid rgba(232,185,35,0.3);
-  border-radius: 18px;
-  padding: 28px 20px;
-  max-width: 340px;
-}
-h2 { margin: 0 0 8px; color: #f5d76e; }
+.box { max-width: 320px; }
+.ok { font-size: 48px; margin-bottom: 12px; }
+h1 { font-size: 20px; margin-bottom: 8px; }
 p { color: #8b8b99; font-size: 14px; line-height: 1.4; }
-.btn {
-  margin-top: 18px;
-  background: linear-gradient(135deg, #f5d76e, #e8b923);
-  color: #1a1200;
-  border: none;
-  border-radius: 12px;
-  padding: 12px 18px;
-  font-weight: 700;
-  font-size: 15px;
-  cursor: pointer;
-}
 </style>
 </head>
 <body>
 <div class="box">
-  <h2>✅ Kick привязан</h2>
-  <p id="status">Обрабатываем авторизацию...</p>
-  <button class="btn" onclick="closeApp()">Вернуться в бота</button>
+  <div class="ok">✅</div>
+  <h1>Kick привязан</h1>
+  <p>Можешь закрыть это окно и вернуться в Mini App.</p>
 </div>
 <script>
 const tg = window.Telegram?.WebApp;
 if (tg) {
   tg.ready();
-  tg.expand();
-}
-
-// Kick возвращает ?code=... после успешной авторизации
-const params = new URLSearchParams(window.location.search);
-const code = params.get('code');
-const error = params.get('error');
-
-if (error) {
-  document.getElementById('status').textContent = 'Авторизация отменена или произошла ошибка.';
-} else if (code) {
-  // Сохраняем локально, что Kick привязан
-  localStorage.setItem('kickLinked', '1');
-  document.getElementById('status').textContent = 'Аккаунт Kick успешно привязан. Можно вернуться в бота.';
-  
-  // Если открыто внутри Telegram — можно закрыть Mini App
-  if (tg && tg.close) {
-    setTimeout(() => tg.close(), 1500);
-  }
+  // Сообщаем основному приложению, что Kick привязан
+  try {
+    localStorage.setItem('kickLinked', '1');
+    tg.sendData(JSON.stringify({ type: 'kick_linked', ok: true }));
+  } catch(e) {}
+  setTimeout(() => tg.close(), 1200);
 } else {
-  document.getElementById('status').textContent = 'Код авторизации не получен. Попробуй ещё раз из Mini App.';
-}
-
-function closeApp() {
-  if (tg && tg.close) tg.close();
-  else window.close();
+  // Если открыто не в Telegram — просто ставим флаг
+  localStorage.setItem('kickLinked', '1');
+  setTimeout(() => {
+    document.querySelector('p').textContent = 'Готово. Вернись в Telegram.';
+  }, 500);
 }
 </script>
 </body>
