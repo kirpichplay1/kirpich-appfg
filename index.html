@@ -494,9 +494,9 @@ body {
       <div class="mini-card" onclick="openChannel()"><div class="icon">📢</div><div class="title">Канал</div><div class="sub">новости и коды</div></div>
     </div>
 
-    <div class="card">
+    <div class="card" id="referralChatCard" style="display:none; cursor:pointer;" onclick="tg.openTelegramLink('https://t.me/+UsDTvuFSkQIzNGM6')">
       <div style="font-weight:700; margin-bottom:4px;">💬 Чат рефералов</div>
-      <div style="font-size:12px; color:var(--muted);">Только для активных рефералов. Привяжи Kick и 1win, сделай депозит.</div>
+      <div style="font-size:12px; color:var(--muted);">Доступен при депозитах от 30 000 ₽. Нажми, чтобы войти.</div>
     </div>
   </div>
 </div>
@@ -536,17 +536,18 @@ body {
       <div class="stat-box"><div class="stat-num">10</div><div class="stat-label">баллов = 1 ₽</div></div>
     </div>
 
-    <div class="task-card">
+    <div class="task-card" id="streamViewCard">
       <div class="task-header">
         <div style="display:flex; align-items:center; gap:10px;">
           <div class="task-icon-big">▶️</div>
           <div>
             <div style="font-weight:700;">Просмотр эфира</div>
-            <div style="font-size:11.5px; color:var(--muted);">0 из 7 наград получено</div>
+            <div style="font-size:11.5px; color:var(--muted);" id="streamViewStatus">0 из 7 наград получено</div>
           </div>
         </div>
         <div class="task-badges"><span class="badge-small">7 шагов</span><span class="badge-small">каждый день</span></div>
       </div>
+      <div style="font-size:13px; margin-bottom:8px;">Сегодня просмотрено: <b id="watchedToday">0</b> мин</div>
       <div class="reward-row"><span>30 мин</span><span class="reward-points">✦ 20</span></div>
       <div class="reward-row"><span>60 мин</span><span class="reward-points">✦ 30</span></div>
       <div class="reward-row"><span>120 мин</span><span class="reward-points">✦ 60</span></div>
@@ -554,26 +555,27 @@ body {
       <div class="reward-row"><span>240 мин</span><span class="reward-points">✦ 100</span></div>
       <div class="reward-row"><span>300 мин</span><span class="reward-points">✦ 120</span></div>
       <div class="reward-row"><span>360 мин</span><span class="reward-points">✦ 150</span></div>
+      <div style="font-size:11.5px; color:var(--muted); margin-top:8px;">Время считается, пока Mini App открыт и стрим онлайн. Обновляется каждые 10 сек.</div>
     </div>
 
-    <div class="task-card">
+    <div class="task-card" id="tgSubCard">
       <div class="task-header">
         <div style="display:flex; align-items:center; gap:10px;">
           <div class="task-icon-big">📢</div>
           <div>
             <div style="font-weight:700;">Telegram-канал</div>
-            <div style="font-size:11.5px; color:var(--muted);">Одна награда</div>
+            <div style="font-size:11.5px; color:var(--muted);" id="tgSubStatus">Одна награда · +50 баллов</div>
           </div>
         </div>
       </div>
       <div style="display:flex; align-items:center; justify-content:space-between; margin:8px 0;">
         <div>
-          <div style="font-size:13.5px;">Нет подписки на канал</div>
-          <div style="font-size:11.5px; color:var(--muted);">+100 пока выполнено · отмена -200</div>
+          <div style="font-size:13.5px;" id="tgSubText">Нет подписки на канал</div>
+          <div style="font-size:11.5px; color:var(--muted);">+50 за подписку · отмена -100</div>
         </div>
         <button class="btn btn-gold btn-small" onclick="openChannel()">Канал</button>
       </div>
-      <button class="btn btn-dark" onclick="showToast('Проверка...')">Проверить подписку</button>
+      <button class="btn btn-dark" id="tgCheckBtn" onclick="checkTgSub()">Проверить подписку</button>
     </div>
 
     <div class="task-card">
@@ -618,19 +620,19 @@ body {
       <div class="lock-box">🔒 Сначала привязка Kick</div>
     </div>
 
-    <div class="task-card">
+    <div class="task-card" id="kickSubCard">
       <div class="task-header">
         <div style="display:flex; align-items:center; gap:10px;">
           <div class="task-icon-big">🟢</div>
           <div>
             <div style="font-weight:700;">Подписка на канал Kick</div>
-            <div style="font-size:11.5px; color:var(--muted);">Одна награда</div>
+            <div style="font-size:11.5px; color:var(--muted);" id="kickSubStatus">Одна награда · +50 баллов</div>
           </div>
         </div>
       </div>
-      <div style="font-size:13px; margin:8px 0;">Нет подписки на Kick · +50 / отмена -100</div>
-      <button class="btn btn-gold btn-small" onclick="openKick()">Kick</button>
-      <div class="lock-box" style="margin-top:8px;">🔒 Сначала привязка Kick</div>
+      <div style="font-size:13px; margin:8px 0;" id="kickSubText">Нет подписки на Kick · +50 / отмена -100</div>
+      <button class="btn btn-gold btn-small" onclick="openKick()">Перейти на Kick</button>
+      <button class="btn btn-dark" id="kickCheckBtn" onclick="checkKickSub()" style="margin-top:8px;">Я подписался — проверить</button>
     </div>
   </div>
 </div>
@@ -777,7 +779,7 @@ if (urlParams.get('kick') === '1') {
   localStorage.setItem('kickLinked', '1');
 }
 
-let points = parseInt(localStorage.getItem('points') || '0');
+let totalDeposits = parseInt(localStorage.getItem('totalDeposits') || '0');
 let rank = localStorage.getItem('rank') || 'novice';
 let kickLinked = localStorage.getItem('kickLinked') === '1';
 let winLinked = localStorage.getItem('winLinked') === '1';
@@ -895,6 +897,12 @@ function updateUI() {
   localStorage.setItem('winLinked', winLinked ? '1' : '0');
   if (typeof updateRouletteState === 'function') updateRouletteState();
   if (typeof updateProgress === 'function') updateProgress();
+  // Чат рефералов при депозитах от 30к
+  const chatCard = document.getElementById('referralChatCard');
+  if (chatCard) {
+    const total = parseInt(localStorage.getItem('totalDeposits') || '0');
+    chatCard.style.display = total >= 30000 ? 'block' : 'none';
+  }
 }
 updateUI();
 
@@ -1171,6 +1179,88 @@ function spinRoulette() {
 
 // Вызов при загрузке
 updateRouletteState();
+
+// ===== Подписки + просмотр стрима =====
+let tgSubClaimed = localStorage.getItem('tgSubClaimed') === '1';
+let kickSubClaimed = localStorage.getItem('kickSubClaimed') === '1';
+let watchedMinutes = parseInt(localStorage.getItem('watchedMinutes') || '0');
+let lastWatchDate = localStorage.getItem('lastWatchDate') || '';
+let watchRewardsClaimed = JSON.parse(localStorage.getItem('watchRewards') || '[]');
+
+const WATCH_REWARDS = [
+  { min: 30, pts: 20 }, { min: 60, pts: 30 }, { min: 120, pts: 60 },
+  { min: 180, pts: 80 }, { min: 240, pts: 100 }, { min: 300, pts: 120 }, { min: 360, pts: 150 }
+];
+
+function todayKey() { return new Date().toISOString().slice(0, 10); }
+
+function checkTgSub() {
+  if (tgSubClaimed) return showToast('Уже получено');
+  openChannel();
+  setTimeout(() => {
+    tgSubClaimed = true;
+    points += 50;
+    localStorage.setItem('tgSubClaimed', '1');
+    updateUI();
+    const t = document.getElementById('tgSubText');
+    const s = document.getElementById('tgSubStatus');
+    const b = document.getElementById('tgCheckBtn');
+    if (t) t.textContent = 'Подписка подтверждена';
+    if (s) s.textContent = 'Получено +50 баллов';
+    if (b) b.disabled = true;
+    showToast('+50 баллов за TG-канал');
+  }, 1500);
+}
+
+function checkKickSub() {
+  if (kickSubClaimed) return showToast('Уже получено');
+  if (!kickLinked) return showToast('Сначала привяжи Kick');
+  kickSubClaimed = true;
+  points += 50;
+  localStorage.setItem('kickSubClaimed', '1');
+  updateUI();
+  const t = document.getElementById('kickSubText');
+  const s = document.getElementById('kickSubStatus');
+  const b = document.getElementById('kickCheckBtn');
+  if (t) t.textContent = 'Подписка подтверждена';
+  if (s) s.textContent = 'Получено +50 баллов';
+  if (b) b.disabled = true;
+  showToast('+50 баллов за Kick');
+}
+
+function updateWatchUI() {
+  const el = document.getElementById('watchedToday');
+  if (el) el.textContent = watchedMinutes;
+  const status = document.getElementById('streamViewStatus');
+  if (status) status.textContent = watchRewardsClaimed.length + ' из 7 наград получено';
+}
+
+function tickWatch() {
+  if (!streamOnline) return;
+  if (lastWatchDate !== todayKey()) {
+    watchedMinutes = 0;
+    watchRewardsClaimed = [];
+    lastWatchDate = todayKey();
+    localStorage.setItem('lastWatchDate', lastWatchDate);
+    localStorage.setItem('watchRewards', '[]');
+  }
+  watchedMinutes += 1;
+  localStorage.setItem('watchedMinutes', watchedMinutes);
+  for (const r of WATCH_REWARDS) {
+    if (watchedMinutes >= r.min && !watchRewardsClaimed.includes(r.min)) {
+      watchRewardsClaimed.push(r.min);
+      points += r.pts;
+      showToast('+ ' + r.pts + ' за ' + r.min + ' мин');
+    }
+  }
+  localStorage.setItem('watchRewards', JSON.stringify(watchRewardsClaimed));
+  updateUI();
+  updateWatchUI();
+}
+
+setInterval(tickWatch, 60000);
+updateWatchUI();
+
 function sendIdForCheck() {
   const id = document.getElementById('winId').value.trim();
   if (!id) return showToast('Введи ID!');
