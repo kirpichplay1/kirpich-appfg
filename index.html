@@ -684,6 +684,21 @@ tg.expand();
 tg.setHeaderColor('#07070b');
 tg.setBackgroundColor('#07070b');
 
+// Читаем параметры обновления из URL (приходят от бота после подтверждения)
+const urlParams = new URLSearchParams(window.location.search);
+if (urlParams.get('update') === 'silver') {
+  localStorage.setItem('rank', 'silver');
+  localStorage.setItem('winLinked', '1');
+}
+const addPts = parseInt(urlParams.get('addpoints') || '0');
+if (addPts > 0) {
+  const current = parseInt(localStorage.getItem('points') || '0');
+  localStorage.setItem('points', current + addPts);
+}
+if (urlParams.get('kick') === '1') {
+  localStorage.setItem('kickLinked', '1');
+}
+
 let points = parseInt(localStorage.getItem('points') || '0');
 let rank = localStorage.getItem('rank') || 'novice';
 let kickLinked = localStorage.getItem('kickLinked') === '1';
@@ -729,15 +744,14 @@ function showToast(text) {
 
 function copyPromo() { navigator.clipboard.writeText('sobakawin').then(() => showToast('Промокод скопирован!')); }
 function openChannel() { tg.openTelegramLink('https://t.me/kirpichstream'); }
-function openKick() { 
-  tg.openLink('https://kick.com/kirpichtv'); 
-  // После возврата помечаем как привязанный (как у Garti)
-  setTimeout(() => { 
-    kickLinked = true; 
-    updateUI(); 
-    showToast('Kick отмечен'); 
-    updateRouletteState();
-  }, 1500);
+function openKick() {
+  // Официальная OAuth-авторизация Kick
+  const clientId = '01MB8QCCH0N47R497EG5Q0AJ0V';
+  const redirectUri = encodeURIComponent('https://kirpichplay1.github.io/kirpich-apps/kick-callback.html');
+  const scope = encodeURIComponent('user:read channel:read events:subscribe');
+  const authUrl = `https://id.kick.com/oauth/authorize?client_id=${clientId}&redirect_uri=${redirectUri}&response_type=code&scope=${scope}`;
+  
+  tg.openLink(authUrl);
 }
 
 function copyText(text) {
