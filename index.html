@@ -747,7 +747,7 @@ function openChannel() { tg.openTelegramLink('https://t.me/kirpichstream'); }
 function openKick() {
   // Официальная OAuth-авторизация Kick
   const clientId = '01MB8QCCH0N47R497EG5Q0AJ0V';
-  const redirectUri = encodeURIComponent('https://kirpichplay1.github.io/kirpich-apps/kick-callback.html');
+  const redirectUri = encodeURIComponent('https://kirpichplay1.github.io/kirpich-appfg/kick-callback.html');
   const scope = encodeURIComponent('user:read channel:read events:subscribe');
   const authUrl = `https://id.kick.com/oauth/authorize?client_id=${clientId}&redirect_uri=${redirectUri}&response_type=code&scope=${scope}`;
   
